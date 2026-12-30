@@ -1,0 +1,27 @@
+# ===== IDEA =====
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ===== Java 编译产物 =====
+out/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# ===== 日志 =====
+*.log
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 临时文件 =====
+*.tmp
+*.swp
+*~
