@@ -559,17 +559,17 @@ System.out.println(person1.name);
 类加载过程
 
 1. 加载
-   1. 类加载器通过类的全限定类名找到.class 文件，读入后在方法区中创建 Class 对象
+   1. 类加载器通过类的全限定类名找到.class 文件，读入后在堆内存中创建 Class 对象
 2. 链接
    1. 验证：确保 class 文件没有安全问题
    2. 准备：给静态变量分配内存，并设置对应的初始值，比如 设置 0，Integer 对应的是 null
    3. 解析：将类方法字段的符号引用转换为直接引用，即内存地址
 3. 初始化
-   1. 赋予静态变量最终值，并执行 static 代码块
+   1. 执行类初始化方法 <clinit>()，对静态变量进行赋值，并执行 static 静态代码块。
 
 ## 双亲委派
 
-1. 类加载器：应用类加载器、启动类加载器、扩展类加载器。
+1. 类加载器：应用类加载器、扩展类加载器、启动类加载器。
 2. 双亲委派模型：先让父类加载器加载，父类加载失败再让子类加载。
 
 - 举例：假如需要加载 String 类
@@ -628,7 +628,7 @@ System.out.println(person1.name);
 
 ### 重写 equals 方法要不要重写 hashcode 方法？
 
-<span class = "article-text">必须要重写 hashcode 方法。Java 要求的是如果 equals 相等，那么 hashCode 也必须相等，但是 hashCode 相等，equals 不一定相等。默认情况下 equals 比较的是引用是否相等，返回值是布尔类型，hashCode 方法是根据内存地址生成的整数。在回答该问题时使用一个 hashmap 来举例合适，两个对象内存地址不同，但是表示信息相同，重写了 equals 方法之后，判定两个对象是相同的，他们的 hashcode 也必须相同，分到同一个桶内，然后使用 equals 判断，两者相同，所以不新添加。
+<span class = "article-text">必须要重写 hashcode 方法。Java 要求的是如果 equals 相等，那么 hashCode 也必须相等，但是 hashCode 相等，equals 不一定相等。默认情况下 equals 比较的是引用是否相等，返回值是布尔类型，hashCode 方法是根据内存地址生成的整数。在回答该问题时使用一个 hashmap 来举例合适，两个对象内存地址不同，但是表示信息相同，重写了 equals 方法之后，判定两个对象是相同的，但是这两个对象内存地址不同，hashCode不同，分在了两个不同的桶内；
 
 ### HashMap 的线程安全问题？
 
@@ -646,7 +646,7 @@ System.out.println(person1.name);
 
 ### 线程安全的原因：
 
-1. ConcurrentHashMap 将整个 Hash 表分成了多个段，不同线程可以同时访问不同的段，只有同时访问一个段的时候才会加锁，这是 JDK7 的操作方法，在 JDK8 中，整体采用 CAS 和 Synchronized 锁 + Volatile 关键字来实现线程安全。
+1. ConcurrentHashMap在JDK8中，整体采用 CAS 和 Synchronized 锁 + Volatile 关键字来实现线程安全。
    1. 添加：如果桶为空，单纯使用 CAS，写入新的数据，如果桶不为空，则在链表头结点或者红黑树根节点加 Synchronized 锁
    2. 删除：使用 Synchronized 锁锁住头结点，然后进行删除
    3. 修改：使用 Synchronized 锁锁住头结点，然后进行修改
@@ -1001,8 +1001,12 @@ MVCC 是 Mysql 提供的一种多版本控制的机制~~~
 setbit ruize：20250510 1 1；
 ```
 
-<span class = "article-text">键是 ruize，字键是 20250510 ，偏移位 1，值是 1 7. Hyperloglog
-<span class = "article-text">内从占用低，即使有 1 亿个数据，内存占用也是 12kb，不能查看其中的内容，只是可以数据统计得到其中有多少唯一的内容 8. Stream 流
+<span class = "article-text">键是 ruize，字键是 20250510 ，偏移位 1，值是 1
+
+7. Hyperloglog
+<span class = "article-text">内从占用低，即使有 1 亿个数据，内存占用也是 12kb，不能查看其中的内容，只是可以数据统计得到其中有多少唯一的内容 
+
+8. Stream 流
 <span class = "article-text">有点类似于消息队列
 
 ```shell
@@ -1093,11 +1097,11 @@ XACK payment_events payment_group 1715581234567-0
 ## Redis 持久化
 
 1. AOF
-   Append-Only File Redis 执行的每一条命令都会写入到 AOF 文件中，
+   Append-Only File:Redis 执行的每一条命令都会写入到 AOF 文件中，
    优点：数据完整性好，可以通过配置来决定 AOF 的写入频
    缺点：写操作频繁，性能比较差
 2. RDB
-   Redis DataBase Backup file Redis 数据快照，把内存中的数据都存储在磁盘中，当数据恢复时会从磁盘读取所有数据。Redis 在生成快照的时候会采用 fork 机制，开启一个子进程执行持久化，主进程不会受到阻塞。缺点：生成快照之前的数据会丢失。
+   Redis DataBase Backup file:Redis 数据快照，把内存中的数据都存储在磁盘中，当数据恢复时会从磁盘读取所有数据。Redis 在生成快照的时候会采用 fork 机制，开启一个子进程执行持久化，主进程不会受到阻塞。缺点：生成快照之前的数据会丢失。
    RDB：比如 300 秒内写入 5 次就进行 RDB，这里的时间间隔是距离上一次 RDB 完成之后的时间
 
 ## 数据的删除策略
